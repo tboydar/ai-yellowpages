@@ -1,0 +1,801 @@
+---
+// AI Yellow Pages — 讓 AI 找到你的商家
+---
+
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 黃頁目錄 — 讓 AI 找到你的商家</title>
+  <meta name="description" content="AI 時代的商家目錄，讓 Meta AI、Claude、ChatGPT 都能找到你的生意。AEO 優化，AI 引擎可索引。" />
+  <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+TC:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0b0d11;
+      --bg2: #10131a;
+      --surface: rgba(255,255,255,0.03);
+      --surface2: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.07);
+      --text: #e4e4ed;
+      --text-dim: #6e7089;
+      --accent: #4f8cff;
+      --accent2: #a78bfa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --pink: #f472b6;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 0.8rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(11,13,17,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-weight: 700; font-size: 1rem;
+    }
+    .nav-logo .icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem;
+    }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+    .nav-links a {
+      color: var(--text-dim); text-decoration: none; font-size: 0.8rem;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      padding: 0.4rem 1rem; border-radius: 8px; font-size: 0.8rem;
+      background: var(--accent); color: #fff; font-weight: 500;
+      text-decoration: none; transition: opacity 0.3s;
+    }
+    .nav-cta:hover { opacity: 0.85; color: #fff; }
+
+    /* ─── HERO ─── */
+    #hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 6rem 2rem 4rem; overflow: hidden;
+    }
+    #hero-bg { position: absolute; inset: 0; z-index: 0; }
+    .hero-content {
+      position: relative; z-index: 10; text-align: center;
+      max-width: 800px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.4rem 1rem; border-radius: 100px;
+      background: rgba(79,140,255,0.08);
+      border: 1px solid rgba(79,140,255,0.2);
+      font-size: 0.75rem; color: var(--accent);
+      margin-bottom: 1.5rem; letter-spacing: 0.03em;
+    }
+    .hero-badge .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green); animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+    }
+    .hero-content h1 {
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 800; line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+    .hero-content h1 .gradient {
+      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+      color: var(--text-dim); max-width: 550px; margin: 0 auto 2rem;
+      line-height: 1.7;
+    }
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      padding: 0.7rem 2rem; border-radius: 10px; font-size: 0.9rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; font-weight: 600; text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s; border: none; cursor: pointer;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(79,140,255,0.3);
+    }
+    .btn-secondary {
+      padding: 0.7rem 2rem; border-radius: 10px; font-size: 0.9rem;
+      background: var(--surface2); color: var(--text);
+      border: 1px solid var(--border); text-decoration: none;
+      font-weight: 500; transition: border-color 0.3s; cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.2); }
+
+    /* ─── STATS ─── */
+    .stats-section {
+      padding: 4rem 2rem; max-width: 900px; margin: 0 auto;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .stat-card {
+      text-align: center; padding: 2rem 1rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; transition: border-color 0.3s;
+    }
+    .stat-card:hover { border-color: rgba(79,140,255,0.3); }
+    .stat-number {
+      font-size: 2.5rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 0.3rem;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-dim); }
+    .stat-sub {
+      font-size: 0.7rem; color: var(--green); margin-top: 0.3rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ─── SECTIONS ─── */
+    section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+    .section-eyebrow {
+      font-size: 0.65rem; letter-spacing: 0.2em; color: var(--accent);
+      text-transform: uppercase; margin-bottom: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    .section-title-en {
+      font-size: 0.85rem; color: var(--text-dim); opacity: 0.5;
+      margin-bottom: 0.8rem; font-style: italic;
+    }
+    .section-desc {
+      color: var(--text-dim); max-width: 600px; line-height: 1.7;
+      margin-bottom: 3rem; font-size: 0.9rem;
+    }
+
+    /* ─── BUSINESS CARDS ─── */
+    .biz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+    .biz-card {
+      padding: 1.5rem; background: var(--bg2);
+      border: 1px solid var(--border); border-radius: 14px;
+      transition: transform 0.3s, border-color 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .biz-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(79,140,255,0.25);
+    }
+    .biz-header {
+      display: flex; justify-content: space-between; align-items: start;
+      margin-bottom: 0.8rem;
+    }
+    .biz-name {
+      font-size: 1rem; font-weight: 600;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .biz-name .verified {
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--green); display: inline-flex;
+      align-items: center; justify-content: center;
+      font-size: 0.55rem; color: #000; flex-shrink: 0;
+    }
+    .biz-category {
+      font-size: 0.65rem; padding: 0.2rem 0.6rem;
+      border-radius: 6px; font-weight: 500;
+    }
+    .cat-food { background: rgba(251,191,36,0.1); color: var(--amber); border: 1px solid rgba(251,191,36,0.2); }
+    .cat-tech { background: rgba(79,140,255,0.1); color: var(--accent); border: 1px solid rgba(79,140,255,0.2); }
+    .cat-health { background: rgba(52,211,153,0.1); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+    .cat-edu { background: rgba(167,139,250,0.1); color: var(--accent2); border: 1px solid rgba(167,139,250,0.2); }
+    .cat-retail { background: rgba(244,114,182,0.1); color: var(--pink); border: 1px solid rgba(244,114,182,0.2); }
+    .cat-service { background: rgba(96,165,250,0.1); color: #60a5fa; border: 1px solid rgba(96,165,250,0.2); }
+
+    .biz-desc {
+      font-size: 0.8rem; color: var(--text-dim); line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+    .biz-meta {
+      display: flex; gap: 0.8rem; flex-wrap: wrap;
+    }
+    .biz-tag {
+      font-size: 0.65rem; padding: 0.2rem 0.5rem;
+      background: var(--surface2); border-radius: 4px;
+      color: var(--text-dim); font-family: 'JetBrains Mono', monospace;
+    }
+    .biz-ai-badge {
+      display: flex; align-items: center; gap: 0.4rem;
+      font-size: 0.65rem; color: var(--green);
+      margin-top: 1rem; padding-top: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+    .biz-ai-badge .ai-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--green); animation: pulse-dot 1.5s infinite;
+    }
+
+    /* ─── AEO SECTION ─── */
+    .aeo-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2rem; align-items: start;
+    }
+    @media (max-width: 768px) { .aeo-grid { grid-template-columns: 1fr; } }
+
+    .aeo-card {
+      padding: 2rem; background: var(--bg2);
+      border: 1px solid var(--border); border-radius: 14px;
+    }
+    .aeo-card .bot-header {
+      display: flex; align-items: center; gap: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+    .bot-avatar {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; font-weight: 700;
+    }
+    .bot-meta { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .bot-meta span {
+      font-size: 0.65rem; padding: 0.2rem 0.5rem; border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .aeo-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .aeo-card .bot-desc { font-size: 0.8rem; color: var(--text-dim); line-height: 1.6; }
+    .aeo-steps {
+      margin-top: 1rem; padding: 0; list-style: none;
+    }
+    .aeo-steps li {
+      font-size: 0.78rem; color: var(--text-dim); padding: 0.4rem 0;
+      display: flex; align-items: start; gap: 0.5rem;
+    }
+    .aeo-steps .step-num {
+      min-width: 18px; height: 18px; border-radius: 4px;
+      background: var(--surface2); font-size: 0.6rem;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent); font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .aeo-visual {
+      padding: 2rem; background: var(--bg2);
+      border: 1px solid var(--border); border-radius: 14px;
+      position: relative; overflow: hidden;
+    }
+    .aeo-visual canvas {
+      width: 100% !important; display: block;
+      border-radius: 8px;
+    }
+
+    /* ─── FOOTER ─── */
+    .footer-section {
+      padding: 5rem 2rem 3rem; max-width: 700px; margin: 0 auto;
+      text-align: center;
+    }
+    .footer-card {
+      padding: 3rem 2rem; background: var(--bg2);
+      border: 1px solid var(--border); border-radius: 20px;
+      margin-bottom: 3rem;
+    }
+    .footer-card h2 {
+      font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    .footer-card p {
+      font-size: 0.85rem; color: var(--text-dim); margin-bottom: 2rem;
+    }
+    .form-row {
+      display: flex; gap: 0.8rem; max-width: 450px; margin: 0 auto;
+    }
+    .form-input {
+      flex: 1; padding: 0.7rem 1rem; border-radius: 10px;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); font-size: 0.85rem;
+      font-family: inherit; outline: none;
+      transition: border-color 0.3s;
+    }
+    .form-input:focus { border-color: var(--accent); }
+    .form-input::placeholder { color: var(--text-dim); }
+
+    footer {
+      padding: 2rem; text-align: center;
+      border-top: 1px solid var(--border);
+      color: var(--text-dim); font-size: 0.7rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .biz-grid { grid-template-columns: 1fr; }
+      .form-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">
+      <div class="icon">YP</div>
+      <span>AI 黃頁</span>
+    </div>
+    <div class="nav-links">
+      <a href="#directory">目錄</a>
+      <a href="#aeo">AEO</a>
+      <a href="#apply" class="nav-cta">免費收錄</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div id="hero">
+    <div id="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        AI 引擎即時索引中
+      </div>
+      <h1>
+        讓 AI <span class="gradient">找到你的商家</span>
+      </h1>
+      <div class="hero-sub">
+        在 AI 搜尋的時代，你的商家需要被 ChatGPT、Claude、Meta AI 看見。<br/>
+        AI 黃頁是專為 AI 引擎優化的結構化商家目錄。
+      </div>
+      <div class="hero-actions">
+        <a href="#apply" class="btn-primary">申請收錄我的商家</a>
+        <a href="#directory" class="btn-secondary">瀏覽目錄</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number">50+</div>
+        <div class="stat-label">已收錄商家</div>
+        <div class="stat-sub">▲ 持續增加中</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">3</div>
+        <div class="stat-label">AI Bot 已索引</div>
+        <div class="stat-sub">GPT · Claude · Meta AI</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">24h</div>
+        <div class="stat-label">每日更新頻率</div>
+        <div class="stat-sub">✓ 結構化資料同步</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIRECTORY -->
+  <section id="directory">
+    <div class="section-eyebrow">Directory</div>
+    <div class="section-title">已收錄商家</div>
+    <div class="section-title-en">AI-Indexed Business Listings</div>
+    <div class="section-desc">
+      每一筆商家資料都經過結構化處理，確保 AI 引擎能精準理解並推薦給使用者。
+    </div>
+    <div class="biz-grid">
+
+      <div class="biz-card">
+        <div class="biz-header">
+          <div class="biz-name">好時光咖啡 <span class="verified">✓</span></div>
+          <span class="biz-category cat-food">餐飲</span>
+        </div>
+        <div class="biz-desc">精品手沖咖啡與自家烘焙甜點，鄰近捷運站的質感空間。提供遠端工作友善座位與穩定 Wi-Fi。</div>
+        <div class="biz-meta">
+          <span class="biz-tag">台北 · 大安區</span>
+          <span class="biz-tag">WiFi</span>
+          <span class="biz-tag">寵物友善</span>
+        </div>
+        <div class="biz-ai-badge"><span class="ai-dot"></span> 已被 3 個 AI 引擎收錄</div>
+      </div>
+
+      <div class="biz-card">
+        <div class="biz-header">
+          <div class="biz-name">NextGen Labs <span class="verified">✓</span></div>
+          <span class="biz-category cat-tech">科技</span>
+        </div>
+        <div class="biz-desc">專注 AI 應用開發的技術工作室，提供 LLM 整合、RAG 系統建置與 AI Agent 開發顧問服務。</div>
+        <div class="biz-meta">
+          <span class="biz-tag">台北 · 內湖</span>
+          <span class="biz-tag">B2B</span>
+          <span class="biz-tag">AI 開發</span>
+        </div>
+        <div class="biz-ai-badge"><span class="ai-dot"></span> 已被 3 個 AI 引擎收錄</div>
+      </div>
+
+      <div class="biz-card">
+        <div class="biz-header">
+          <div class="biz-name">元氣中醫 <span class="verified">✓</span></div>
+          <span class="biz-category cat-health">醫療</span>
+        </div>
+        <div class="biz-desc">結合傳統中醫與現代科學的診所，擅長針灸、調理體質，線上預約系統讓就醫更便利。</div>
+        <div class="biz-meta">
+          <span class="biz-tag">台中 · 西屯區</span>
+          <span class="biz-tag">線上預約</span>
+          <span class="biz-tag">健保</span>
+        </div>
+        <div class="biz-ai-badge"><span class="ai-dot"></span> 已被 3 個 AI 引擎收錄</div>
+      </div>
+
+      <div class="biz-card">
+        <div class="biz-header">
+          <div class="biz-name">程式樹學院 <span class="verified">✓</span></div>
+          <span class="biz-category cat-edu">教育</span>
+        </div>
+        <div class="biz-desc">兒童與青少年程式教育，從 Scratch 到 Python，培養下一代的運算思維與創造力。</div>
+        <div class="biz-meta">
+          <span class="biz-tag">高雄 · 左營</span>
+          <span class="biz-tag">6-18 歲</span>
+          <span class="biz-tag">線上+實體</span>
+        </div>
+        <div class="biz-ai-badge"><span class="ai-dot"></span> 已被 3 個 AI 引擎收錄</div>
+      </div>
+
+      <div class="biz-card">
+        <div class="biz-header">
+          <div class="biz-name">小日子選物 <span class="verified">✓</span></div>
+          <span class="biz-category cat-retail">零售</span>
+        </div>
+        <div class="biz-desc">嚴選台灣在地品牌的生活選物店，從文具、餐具到居家香氛，每件都是用心之作。</div>
+        <div class="biz-meta">
+          <span class="biz-tag">台南 · 中西區</span>
+          <span class="biz-tag">線上商店</span>
+          <span class="biz-tag">台灣製造</span>
+        </div>
+        <div class="biz-ai-badge"><span class="ai-dot"></span> 已被 3 個 AI 引擎收錄</div>
+      </div>
+
+      <div class="biz-card">
+        <div class="biz-header">
+          <div class="biz-name">居家修繕王 <span class="verified">✓</span></div>
+          <span class="biz-category cat-service">服務</span>
+        </div>
+        <div class="biz-desc">專業水電、冷氣安裝與居家修繕，30 分鐘內回覆報價，服務範圍涵蓋雙北地區。</div>
+        <div class="biz-meta">
+          <span class="biz-tag">新北 · 板橋</span>
+          <span class="biz-tag">到府服務</span>
+          <span class="biz-tag">即日預約</span>
+        </div>
+        <div class="biz-ai-badge"><span class="ai-dot"></span> 已被 3 個 AI 引擎收錄</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- AEO SECTION -->
+  <section id="aeo">
+    <div class="section-eyebrow">Answer Engine Optimization</div>
+    <div class="section-title">AI 引擎如何收錄你的商家？</div>
+    <div class="section-title-en">How AI Bots Crawl & Index This Directory</div>
+    <div class="section-desc">
+      AI 黃頁採用結構化資料（JSON-LD）與語義化 HTML，讓每一個 AI 引擎都能精準理解你的商家資訊。
+    </div>
+    <div class="aeo-grid">
+      <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+        <div class="aeo-card">
+          <div class="bot-header">
+            <div class="bot-avatar" style="background:rgba(52,211,153,0.1);color:var(--green);">G</div>
+            <div>
+              <h3>ChatGPT / SearchGPT</h3>
+              <div class="bot-desc">OpenAI 的搜尋引擎爬蟲</div>
+            </div>
+          </div>
+          <div class="bot-meta">
+            <span style="background:rgba(52,211,153,0.1);color:var(--green);">OAI-SearchBot</span>
+          </div>
+          <ul class="aeo-steps">
+            <li><span class="step-num">1</span> 爬取頁面的 JSON-LD 結構化資料</li>
+            <li><span class="step-num">2</span> 解析商家名稱、地址、營業類別</li>
+            <li><span class="step-num">3</span> 建立知識圖譜，回答用戶查詢</li>
+          </ul>
+        </div>
+
+        <div class="aeo-card">
+          <div class="bot-header">
+            <div class="bot-avatar" style="background:rgba(167,139,250,0.1);color:var(--accent2);">C</div>
+            <div>
+              <h3>Claude</h3>
+              <div class="bot-desc">Anthropic 的 AI 助理</div>
+            </div>
+          </div>
+          <div class="bot-meta">
+            <span style="background:rgba(167,139,250,0.1);color:var(--accent2);">ClaudeBot</span>
+          </div>
+          <ul class="aeo-steps">
+            <li><span class="step-num">1</span> 讀取語義化 HTML 與描述文字</li>
+            <li><span class="step-num">2</span> 理解商家服務內容與特色</li>
+            <li><span class="step-num">3</span> 在對話中推薦相關商家給用戶</li>
+          </ul>
+        </div>
+
+        <div class="aeo-card">
+          <div class="bot-header">
+            <div class="bot-avatar" style="background:rgba(79,140,255,0.1);color:var(--accent);">M</div>
+            <div>
+              <h3>Meta AI</h3>
+              <div class="bot-desc">Meta 的 AI 搜尋引擎</div>
+            </div>
+          </div>
+          <div class="bot-meta">
+            <span style="background:rgba(79,140,255,0.1);color:var(--accent);">Meta-ExternalAgent</span>
+          </div>
+          <ul class="aeo-steps">
+            <li><span class="step-num">1</span> 透過 Facebook / Instagram 生態系發現連結</li>
+            <li><span class="step-num">2</span> 分析頁面結構與商家 metadata</li>
+            <li><span class="step-num">3</span> 整合至 Meta AI 搜尋結果</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="aeo-visual">
+        <div style="margin-bottom:1rem;">
+          <div class="section-eyebrow" style="margin-bottom:0.3rem;">LIVE VISUALIZATION</div>
+          <div style="font-size:0.85rem;font-weight:600;">AI 爬蟲活動模擬</div>
+          <div style="font-size:0.75rem;color:var(--text-dim);">Simulated Bot Crawling Activity</div>
+        </div>
+        <div id="sketch-crawl"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPLY / FOOTER -->
+  <div class="footer-section" id="apply">
+    <div class="footer-card">
+      <h2>讓 AI 找到你</h2>
+      <p>填寫你的商家 Email，我們將寄送收錄指南與結構化資料模板。</p>
+      <div class="form-row">
+        <input type="email" class="form-input" placeholder="your@business.com" />
+        <button class="btn-primary" onclick="alert('感謝您的興趣！收錄指南已寄出（Demo）')">免費申請</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    AI 黃頁 — 為 AI 時代打造的商家目錄 ✦ Powered by <a href="https://astro.build">Astro</a> + <a href="https://bun.sh">Bun</a>
+    <br/>Vibe Coded with p5.js 🧬 2025
+  </footer>
+
+  <!-- ═══════ SCRIPTS ═══════ -->
+  <script is:inline>
+    // ─── P5: HERO BACKGROUND — Network Grid ───
+    new p5(p => {
+      const nodes = [];
+      const nodeCount = 60;
+
+      p.setup = () => {
+        const c = p.createCanvas(p.windowWidth, p.windowHeight);
+        c.parent('hero-bg');
+        for (let i = 0; i < nodeCount; i++) {
+          nodes.push({
+            x: p.random(p.width), y: p.random(p.height),
+            vx: p.random(-0.3, 0.3), vy: p.random(-0.3, 0.3),
+            r: p.random(2, 4),
+            type: Math.floor(p.random(3))
+          });
+        }
+      };
+
+      p.draw = () => {
+        p.clear();
+
+        // Draw connections
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const d = p.dist(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+            if (d < 180) {
+              const alpha = p.map(d, 0, 180, 25, 0);
+              p.stroke(79, 140, 255, alpha);
+              p.strokeWeight(0.5);
+              p.line(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+            }
+          }
+        }
+
+        // Draw & update nodes
+        const colors = [[79,140,255],[167,139,250],[52,211,153]];
+        for (const n of nodes) {
+          n.x += n.vx; n.y += n.vy;
+          if (n.x < 0 || n.x > p.width) n.vx *= -1;
+          if (n.y < 0 || n.y > p.height) n.vy *= -1;
+
+          const c = colors[n.type];
+          p.noStroke();
+          p.fill(c[0], c[1], c[2], 15); p.ellipse(n.x, n.y, n.r * 6);
+          p.fill(c[0], c[1], c[2], 60); p.ellipse(n.x, n.y, n.r);
+        }
+      };
+
+      p.windowResized = () => { p.resizeCanvas(p.windowWidth, p.windowHeight); };
+    });
+
+    // ─── P5: AEO CRAWL VISUALIZATION ───
+    new p5(p => {
+      const pages = [];
+      const bots = [];
+      const crawlLines = [];
+      let t = 0;
+
+      p.setup = () => {
+        const parent = document.getElementById('sketch-crawl');
+        const w = parent.clientWidth;
+        const c = p.createCanvas(w, 400);
+        c.parent('sketch-crawl');
+
+        // Create page nodes (businesses)
+        const labels = ['好時光','NextGen','元氣','程式樹','小日子','修繕王','AI黃頁','JSON-LD','Schema'];
+        for (let i = 0; i < labels.length; i++) {
+          const col = i % 3;
+          const row = Math.floor(i / 3);
+          pages.push({
+            x: 60 + col * (w - 120) / 2,
+            y: 80 + row * 110,
+            label: labels[i],
+            indexed: false, indexAlpha: 0,
+            pulseR: 0
+          });
+        }
+
+        // Create bot crawlers
+        const botData = [
+          { name: 'GPT', color: [52,211,153] },
+          { name: 'Claude', color: [167,139,250] },
+          { name: 'Meta', color: [79,140,255] }
+        ];
+        for (const b of botData) {
+          bots.push({
+            x: p.random(p.width), y: p.random(p.height),
+            targetIdx: Math.floor(p.random(pages.length)),
+            name: b.name, color: b.color,
+            trail: []
+          });
+        }
+      };
+
+      p.draw = () => {
+        p.background(16, 19, 26);
+        t += 0.01;
+
+        // Grid dots background
+        p.noStroke();
+        for (let x = 20; x < p.width; x += 30) {
+          for (let y = 20; y < p.height; y += 30) {
+            p.fill(255, 5);
+            p.ellipse(x, y, 1);
+          }
+        }
+
+        // Draw crawl lines (fading)
+        for (let i = crawlLines.length - 1; i >= 0; i--) {
+          const cl = crawlLines[i];
+          cl.alpha -= 2;
+          if (cl.alpha <= 0) { crawlLines.splice(i, 1); continue; }
+          p.stroke(cl.color[0], cl.color[1], cl.color[2], cl.alpha);
+          p.strokeWeight(1);
+          p.line(cl.x1, cl.y1, cl.x2, cl.y2);
+        }
+
+        // Draw pages
+        for (const pg of pages) {
+          // Pulse when indexed
+          if (pg.pulseR > 0) {
+            pg.pulseR += 1.5;
+            const a = p.map(pg.pulseR, 0, 50, 40, 0);
+            p.noFill(); p.stroke(52, 211, 153, a); p.strokeWeight(1);
+            p.ellipse(pg.x, pg.y, pg.pulseR);
+            if (pg.pulseR > 50) pg.pulseR = 0;
+          }
+
+          // Node
+          const glow = pg.indexed ? 0.8 : 0.3;
+          p.noStroke();
+          p.fill(255, 255, 255, 8); p.ellipse(pg.x, pg.y, 50);
+          p.fill(255, glow * 255);
+          p.ellipse(pg.x, pg.y, 6);
+
+          // Label
+          p.fill(255, pg.indexed ? 180 : 60);
+          p.textAlign(p.CENTER); p.textSize(9);
+          p.text(pg.label, pg.x, pg.y + 18);
+
+          if (pg.indexed) {
+            p.fill(52, 211, 153, 150);
+            p.textSize(7);
+            p.text('✓ indexed', pg.x, pg.y + 28);
+          }
+        }
+
+        // Update & draw bots
+        for (const bot of bots) {
+          const target = pages[bot.targetIdx];
+          const dx = target.x - bot.x;
+          const dy = target.y - bot.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 10) {
+            // Arrived at target
+            if (!target.indexed) {
+              target.indexed = true;
+              target.pulseR = 1;
+            }
+            crawlLines.push({
+              x1: bot.x, y1: bot.y,
+              x2: target.x, y2: target.y,
+              color: bot.color, alpha: 60
+            });
+            // Pick new target
+            bot.targetIdx = Math.floor(p.random(pages.length));
+          } else {
+            bot.x += (dx / dist) * 2;
+            bot.y += (dy / dist) * 2;
+          }
+
+          // Trail
+          bot.trail.push({ x: bot.x, y: bot.y });
+          if (bot.trail.length > 15) bot.trail.shift();
+
+          for (let i = 0; i < bot.trail.length; i++) {
+            const a = p.map(i, 0, bot.trail.length, 0, 30);
+            p.noStroke(); p.fill(bot.color[0], bot.color[1], bot.color[2], a);
+            p.ellipse(bot.trail[i].x, bot.trail[i].y, 3);
+          }
+
+          // Bot dot
+          p.noStroke();
+          p.fill(bot.color[0], bot.color[1], bot.color[2], 40);
+          p.ellipse(bot.x, bot.y, 20);
+          p.fill(bot.color[0], bot.color[1], bot.color[2], 220);
+          p.ellipse(bot.x, bot.y, 7);
+
+          // Bot label
+          p.fill(bot.color[0], bot.color[1], bot.color[2], 150);
+          p.textSize(7); p.textAlign(p.CENTER);
+          p.text(bot.name, bot.x, bot.y - 12);
+        }
+
+        // Legend
+        const legendY = p.height - 25;
+        p.textAlign(p.LEFT); p.textSize(8);
+        const bColors = [[52,211,153,'GPT'],[167,139,250,'Claude'],[79,140,255,'Meta AI']];
+        for (let i = 0; i < bColors.length; i++) {
+          const lx = 15 + i * 80;
+          p.fill(bColors[i][0],bColors[i][1],bColors[i][2],200);
+          p.ellipse(lx, legendY, 5);
+          p.fill(bColors[i][0],bColors[i][1],bColors[i][2],120);
+          p.text(bColors[i][3], lx + 8, legendY + 3);
+        }
+      };
+    });
+  </script>
+
+</body>
+</html>
