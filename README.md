@@ -79,6 +79,19 @@ bun run preview
 - 頁面文案、類別樣式與 p5.js 動畫也位於同一個檔案中；修改前建議先搜尋對應的 HTML 註解或 CSS 區段標題。
 - 申請表單目前只顯示 Demo 提示，不會真的寄出 Email 或保存資料。
 
+## 一張商家卡需要哪些可查證的資料？
+
+以[首頁](src/pages/index.astro)的「好時光咖啡」為例，店名可對應 `name`，「台北 · 大安區」只能協助確認地區。若要製作 `LocalBusiness` 資料，應先向店家核實街道門牌與營業時間，再依 [Google 在地商家結構化資料指南](https://developers.google.com/search/docs/appearance/structured-data/local-business)整理 `address` 等欄位。不要從畫面中的勾選圖示推論驗證狀態。
+
+在專案根目錄可以分開盤點卡片與 JSON-LD 標記。
+
+```sh
+grep -c 'class="biz-card"' src/pages/index.astro
+grep -c 'application/ld+json' src/pages/index.astro
+```
+
+目前分別是 `6` 與 `0`。第二行沒有命中時 `grep` 會回傳狀態碼 1。這兩個數字只描述原始檔，無法證明搜尋引擎已收錄任何商家。
+
 ## 常見問題
 
 ### 這個網站現在真的會收錄商家嗎？
