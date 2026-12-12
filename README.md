@@ -14,13 +14,14 @@ AI 黃頁目錄是一個以 Astro 建置的單頁式靜態展示站，用來呈�
 
 ## 技術堆疊
 
-- [Astro](https://astro.build/) 5
+- [Astro](https://astro.build/) 7
 - [Bun](https://bun.sh/)（套件管理與執行 scripts；lockfile 為 `bun.lock`）
 - [p5.js](https://p5js.org/)（由 CDN 載入）
 - Google Fonts（Inter、Noto Sans TC、JetBrains Mono）
 
 ## 環境需求
 
+- Node.js 22.23.4 以上（本機建置使用 Node.js 26）
 - 已安裝 Bun
 - 可連線至 npm registry 以下載相依套件
 
@@ -28,7 +29,7 @@ AI 黃頁目錄是一個以 Astro 建置的單頁式靜態展示站，用來呈�
 
 ```bash
 # 安裝相依套件
-bun install
+bun install --frozen-lockfile
 
 # 啟動開發伺服器
 bun run dev
